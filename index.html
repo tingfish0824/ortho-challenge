@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>矯正知識挑戰測驗</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #ffffff;
+    --bg-secondary: #f5f5f0;
+    --bg-success: #EAF3DE;
+    --bg-danger: #FCEBEB;
+    --text: #1a1a18;
+    --text-secondary: #6b6b66;
+    --border: rgba(0,0,0,0.12);
+    --border-strong: rgba(0,0,0,0.25);
+    --green: #1D9E75;
+    --green-text: #27500A;
+    --green-border: #97C459;
+    --red-text: #501313;
+    --red-border: #F09595;
+    --timer-ok: #1D9E75;
+    --timer-warn: #BA7517;
+    --timer-danger: #A32D2D;
+    --radius: 8px;
+    --radius-lg: 12px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1c1c1a;
+      --bg-secondary: #252523;
+      --bg-success: #173404;
+      --bg-danger: #2a0a0a;
+      --text: #f0efe8;
+      --text-secondary: #999990;
+      --border: rgba(255,255,255,0.12);
+      --border-strong: rgba(255,255,255,0.25);
+      --green-text: #9FE1CB;
+      --green-border: #3B6D11;
+      --red-text: #F09595;
+      --red-border: #791F1F;
+    }
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans TC', sans-serif;
+    background: var(--bg-secondary);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 2rem 1rem 4rem;
+  }
+
+  .card {
+    background: var(--bg);
+    border-radius: var(--radius-lg);
+    border: 0.5px solid var(--border);
+    padding: 2rem;
+    width: 100%;
+    max-width: 680px;
+  }
+
+  /* Header */
+  .header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 2rem;
+    padding-bottom: 1.25rem;
+    border-bottom: 0.5px solid var(--border);
+  }
+  .header-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: var(--bg-success);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+  }
+  .header-title { font-size: 18px; font-weight: 500; }
+  .header-sub { font-size: 13px; color: var(--text-secondary); margin-top: 2px; }
+
+  /* Progress */
+  .prog-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+    font-size: 13px;
+    color: var(--text-secondary);
+  }
+  .prog-bar {
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    margin-bottom: 1.5rem;
+    overflow: hidden;
+  }
+  .prog-fill {
+    height: 100%;
+    background: var(--green);
+    border-radius: 2px;
+    transition: width 0.4s ease;
+  }
+
+  /* Timer */
+  .timer-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 1.25rem;
+  }
+  .timer-ring-wrap {
+    flex-shrink: 0;
+    position: relative;
+    width: 48px;
+    height: 48px;
+  }
+  .timer-ring {
+    transform: rotate(-90deg);
+    transform-origin: center;
+  }
+  .timer-track {
+    fill: none;
+    stroke: var(--border);
+    stroke-width: 3;
+  }
+  .timer-arc {
+    fill: none;
+    stroke: var(--green);
+    stroke-width: 3;
+    stroke-linecap: round;
+    transition: stroke-dashoffset 1s linear, stroke 0.3s;
+  }
+  .timer-num {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+  }
+  .timer-bar-wrap { flex: 1; }
+  .timer-bar {
+    height: 6px;
+    background: var(--border);
+    border-radius: 3px;
+    overflow: hidden;
+    margin-bottom: 4px;
+  }
+  .timer-bar-fill {
+    height: 100%;
+    background: var(--green);
+    border-radius: 3px;
+    transition: width 1s linear, background 0.3s;
+  }
+  .timer-label { font-size: 12px; color: var(--text-secondary); }
+
+  /* Question */
+  .q-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.75rem;
+  }
+  .tag {
+    font-size: 12px;
+    color: var(--text-secondary);
+    background: var(--bg-secondary);
+    padding: 3px 10px;
+    border-radius: 20px;
+    border: 0.5px solid var(--border);
+  }
+  .q-text {
+    font-size: 17px;
+    font-weight: 500;
+    line-height: 1.55;
+    margin-bottom: 1.25rem;
+  }
+
+  /* Options */
+  .opts { display: flex; flex-direction: column; gap: 10px; }
+  .opt {
+    text-align: left;
+    padding: 12px 16px;
+    border-radius: var(--radius);
+    border: 0.5px solid var(--border-strong);
+    background: var(--bg);
+    color: var(--text);
+    font-size: 15px;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+    line-height: 1.5;
+    width: 100%;
+    font-family: inherit;
+  }
+  .opt:hover:not(:disabled) {
+    background: var(--bg-secondary);
+    border-color: var(--border-strong);
+  }
+  .opt:disabled { cursor: default; }
+  .opt.correct { background: var(--bg-success); border-color: var(--green-border); color: var(--green-text); }
+  .opt.wrong { background: var(--bg-danger); border-color: var(--red-border); color: var(--red-text); }
+  .opt.reveal { background: var(--bg-success); border-color: var(--green-border); color: var(--green-text); opacity: 0.7; }
+
+  /* Timeout highlight */
+  .opt.timeout-reveal { background: var(--bg-success); border-color: var(--green-border); color: var(--green-text); opacity: 0.8; }
+
+  /* Feedback */
+  .fb {
+    margin-top: 1rem;
+    padding: 12px 16px;
+    border-radius: var(--radius);
+    font-size: 14px;
+    line-height: 1.65;
+    display: none;
+  }
+  .fb.show { display: block; }
+  .fb.correct { background: var(--bg-success); color: var(--green-text); border: 0.5px solid var(--green-border); }
+  .fb.wrong { background: var(--bg-danger); color: var(--red-text); border: 0.5px solid var(--red-border); }
+  .fb.timeout { background: var(--bg-danger); color: var(--red-text); border: 0.5px solid var(--red-border); }
+
+  .next-btn {
+    margin-top: 1rem;
+    padding: 10px 24px;
+    border-radius: var(--radius);
+    border: 0.5px solid var(--border-strong);
+    background: var(--bg);
+    color: var(--text);
+    font-size: 15px;
+    cursor: pointer;
+    font-weight: 500;
+    font-family: inherit;
+    display: none;
+  }
+  .next-btn.show { display: inline-block; }
+  .next-btn:hover { background: var(--bg-secondary); }
+
+  /* Result */
+  .result-wrap { padding: 0.5rem 0; }
+  .score-big { font-size: 52px; font-weight: 500; text-align: center; line-height: 1.1; }
+  .score-sub { font-size: 15px; color: var(--text-secondary); text-align: center; margin: 4px 0 1rem; }
+
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 1.5rem;
+  }
+  .stat-card {
+    background: var(--bg-secondary);
+    border-radius: var(--radius);
+    padding: 12px;
+    text-align: center;
+  }
+  .stat-num { font-size: 22px; font-weight: 500; }
+  .stat-label { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+  .stat-card.s-green .stat-num { color: var(--green); }
+  .stat-card.s-red .stat-num { color: #A32D2D; }
+  .stat-card.s-amber .stat-num { color: #854F0B; }
+
+  .result-msg {
+    font-size: 16px;
+    text-align: center;
+    margin-bottom: 1.5rem;
+    line-height: 1.6;
+    color: var(--text-secondary);
+  }
+
+  /* Wrong list */
+  .section-title {
+    font-size: 15px;
+    font-weight: 500;
+    margin-bottom: 0.75rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 0.5px solid var(--border);
+  }
+  .wrong-item {
+    padding: 14px 0;
+    border-bottom: 0.5px solid var(--border);
+  }
+  .wrong-item:last-child { border-bottom: none; }
+  .wi-q { font-size: 14px; font-weight: 500; margin-bottom: 6px; }
+  .wi-row { display: flex; gap: 6px; align-items: flex-start; font-size: 13px; margin-bottom: 3px; }
+  .wi-badge {
+    flex-shrink: 0;
+    font-size: 11px;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-weight: 500;
+    margin-top: 1px;
+  }
+  .wi-badge.your { background: var(--bg-danger); color: var(--red-text); border: 0.5px solid var(--red-border); }
+  .wi-badge.correct { background: var(--bg-success); color: var(--green-text); border: 0.5px solid var(--green-border); }
+  .wi-badge.timeout-badge { background: #FAEEDA; color: #633806; border: 0.5px solid #EF9F27; }
+  .wi-exp {
+    font-size: 13px;
+    color: var(--text-secondary);
+    line-height: 1.6;
+    margin-top: 6px;
+    padding-top: 6px;
+    border-top: 0.5px dashed var(--border);
+  }
+
+  .all-correct-msg {
+    padding: 14px 16px;
+    border-radius: var(--radius);
+    background: var(--bg-success);
+    color: var(--green-text);
+    border: 0.5px solid var(--green-border);
+    font-size: 14px;
+    margin-bottom: 1.5rem;
+  }
+
+  /* Buttons row */
+  .btns-row {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 1.5rem;
+    justify-content: center;
+  }
+  .action-btn {
+    padding: 10px 22px;
+    border-radius: var(--radius);
+    border: 0.5px solid var(--border-strong);
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+    cursor: pointer;
+    font-weight: 500;
+    font-family: inherit;
+    transition: background 0.15s;
+  }
+  .action-btn:hover { background: var(--bg-secondary); }
+  .action-btn.primary {
+    background: var(--green);
+    color: #fff;
+    border-color: var(--green);
+  }
+  .action-btn.primary:hover { opacity: 0.9; }
+
+  /* Share area */
+  .share-area {
+    margin-top: 1rem;
+    padding: 14px 16px;
+    border-radius: var(--radius);
+    background: var(--bg-secondary);
+    border: 0.5px solid var(--border);
+    font-size: 13px;
+    white-space: pre-wrap;
+    line-height: 1.7;
+    word-break: break-all;
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', monospace;
+  }
+  .copy-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 8px;
+  }
+  .copy-btn {
+    padding: 7px 16px;
+    border-radius: var(--radius);
+    border: 0.5px solid var(--border-strong);
+    background: var(--bg);
+    color: var(--text);
+    font-size: 13px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background 0.15s;
+  }
+  .copy-btn:hover { background: var(--bg-secondary); }
+  .copied-msg { font-size: 13px; color: var(--green); display: none; }
+
+  /* Start screen */
+  .start-wrap { text-align: center; padding: 1rem 0; }
+  .start-icon { font-size: 48px; margin-bottom: 1rem; }
+  .start-title { font-size: 22px; font-weight: 500; margin-bottom: 0.5rem; }
+  .start-desc { font-size: 15px; color: var(--text-secondary); line-height: 1.7; margin-bottom: 2rem; }
+  .start-info {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0,1fr));
+    gap: 10px;
+    margin-bottom: 2rem;
+  }
+  .info-card {
+    background: var(--bg-secondary);
+    border-radius: var(--radius);
+    padding: 14px 10px;
+    font-size: 13px;
+    color: var(--text-secondary);
+    line-height: 1.5;
+  }
+  .info-card strong { display: block; font-size: 20px; font-weight: 500; color: var(--text); margin-bottom: 2px; }
+
+  @media (max-width: 480px) {
+    .card { padding: 1.25rem; }
+    .stats-row { grid-template-columns: repeat(3, minmax(0,1fr)); }
+    .start-info { grid-template-columns: repeat(3, minmax(0,1fr)); }
+  }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="header">
+    <div class="header-icon">🦷</div>
+    <div>
+      <div class="header-title">矯正知識挑戰測驗</div>
+      <div class="header-sub">成人矯正 · 兒童矯正 · 手術 · 工具</div>
+    </div>
+  </div>
+  <div id="app"></div>
+</div>
+
+<script>
+const ALL_Q = [
+  {tag:"成人矯正",q:"牙齒拔除後若長期未修復，鄰牙會出現什麼變化？",opts:["鄰牙會變白","鄰牙會傾斜、對咬牙會伸長，導致空間喪失","鄰牙會自動補位，不影響排列","鄰牙會變得更穩固"],ans:1,exp:"牙齒拔除後若長期未處理，鄰牙會傾斜、對咬牙會伸長，造成空間喪失，這也是植牙或假牙前常需先矯正的原因。"},
+  {tag:"成人矯正",q:"植牙前先進行矯正的三大理由，以下哪一項「不」是主要原因？",opts:["植牙空間不足需重新創造","植牙後骨頭結合位置固定，無法再移位","軸向正確的植牙受力均勻，更易維護","植牙後可利用矯正力更快癒合"],ans:3,exp:"植牙前矯正的三大理由是：空間不足、植牙後無法移位、軸向正確易維護。「植牙後靠矯正加速癒合」並非事實。"},
+  {tag:"深咬",q:"深咬對口腔的潛在影響，下列何者正確？",opts:["深咬只影響外觀，不影響口腔功能","下顎門牙長期摩擦可能導致上顎門牙內側牙齦萎縮","深咬在中年族群影響較小","深咬會讓上顎空間增加，有助假牙製作"],ans:1,exp:"深咬時下顎門牙長期與上顎門牙齦側面接觸摩擦，可能導致牙齦組織受損，進而引發牙齦萎縮問題。"},
+  {tag:"開咬",q:"顳顎關節相關開咬通常呈現什麼形狀？",opts:["X 型","V 型","Y 型","U 型"],ans:1,exp:"顳顎關節相關開咬常見呈 V 型，通常只有最後一顆臼齒有接觸，且前牙有磨耗過的痕跡。舌頭相關開咬則呈 Y 型。"},
+  {tag:"開咬",q:"舌頭相關開咬的治療，下列哪項描述正確？",opts:["只需矯正器，不需額外處理舌頭習慣","治療過程中務必搭配舌頭訓練","舌頭相關開咬呈 V 型，後牙無接觸","治療後無需使用維持器"],ans:1,exp:"舌頭相關開咬通常呈 Y 型，後牙有接觸但前牙開咬。治療過程中務必搭配舌頭訓練，維持器也須考量舌頭擺位。"},
+  {tag:"錯咬矯正",q:"成人錯咬（Crossbite）矯正的主要驅動因素為何？",opts:["純粹為了美觀需求","功能性重建的需求與對長期美觀的在意","錯咬不影響假牙，矯正意義不大","錯咬主要影響發音，與咬合無關"],ans:1,exp:"成人錯咬矯正的主要驅動因素通常來自：功能性重建的需求（錯咬影響假牙穩定性）與對長期美觀的在意（牙弓不對稱、影響臉型）。"},
+  {tag:"成人矯正注意事項",q:"成人矯正前，以下哪項問題必須優先處理？",opts:["先做牙齒美白","先治療蛀牙與牙周疾病","先換掉所有假牙","先做正顎手術"],ans:1,exp:"矯正前必須先治療蛀牙與牙周疾病，矯正中也需持續追蹤牙周狀況，確認無問題後方可進行矯正治療。"},
+  {tag:"牙齦牙周手術",q:"PAOO（骨性加速矯正）利用什麼原理加速矯正？",opts:["使用特殊磁力矯正器","透過 RAP（區域性加速現象）加速骨骼改建","注射生長激素促進骨骼生長","用雷射直接調整骨骼"],ans:1,exp:"PAOO 透過微創手術在齒槽骨製造輕微受傷（皮質骨切開術），啟動「區域性加速現象」（RAP），有效縮短治療時間。"},
+  {tag:"Surgical Exposure",q:"Surgical Exposure（手術露出術）最常應用在哪些區域？",opts:["下顎正門牙、下顎智齒","上顎犬齒、第二大臼齒","上下顎小臼齒","所有臼齒區域"],ans:1,exp:"Surgical Exposure 針對埋伏齒，透過切開牙齦、移除部分骨組織讓牙齒顯露，常見區域為上顎犬齒及第二大臼齒。"},
+  {tag:"正顎手術",q:"正顎手術的三大主要目的，以下哪一項不屬於其中？",opts:["功能改善（提升咀嚼、咬合與發音功能）","外觀調整（改善臉部比例與側臉輪廓）","呼吸輔助（改善部分因顎骨位置造成的氣道狹窄）","直接替代矯正器治療排列問題"],ans:3,exp:"正顎手術的三大目的是：功能改善、外觀調整、呼吸輔助。正顎手術調整骨骼位置，矯正器才負責移動牙齒排列，兩者通常合併使用。"},
+  {tag:"正顎手術",q:"「代償性矯正」需同時滿足哪三項評估標準？",opts:["需要患者年齡在18歲以下、骨骼偏差極大、外觀需求高","屬於齒性反斗咬合、外觀可接受、骨性偏差不大","只需骨骼偏差不大即可，其他條件不重要","只要患者有意願，任何情況都可選擇代償性矯正"],ans:1,exp:"代償性矯正可行的三項標準：①屬於齒性反斗咬合（骨骼偏差不嚴重）；②患者對代償後臉型輪廓有合理期望；③骨骼差異在可代償範圍內。"},
+  {tag:"維持器",q:"矯正結束後，維持器的配戴建議順序為何？",opts:["前半年整天戴→半年至兩年每日晚上戴→長期每隔2-3天至少一次","直接長期每周戴一次即可","只需戴半年即可，之後不用戴","矯正結束後不需要配戴維持器"],ans:0,exp:"維持器配戴建議：前半年整天佩戴→半年至兩年每日晚上佩戴→長期每隔2-3天至少一次。若未確實配戴導致牙齒移位，需進行二次矯正。"},
+  {tag:"兒童矯正",q:"兒童第一階段矯正的主要治療目標包含哪些？",opts:["只處理排列不整齊的問題","顎骨問題（擴弓、小下巴、反斗）、錯咬反咬、牙齒萌發異常","只處理美觀問題，功能可等長大後再處理","直接幫所有乳牙裝矯正器"],ans:1,exp:"兒童第一階段矯正目標：①顎骨問題（擴弓、小下巴、反斗）；②錯咬、反咬；③牙齒萌發異常。排列問題通常等恆牙換完再做第二階段。"},
+  {tag:"兒童矯正",q:"以下哪些問題建議提早處理，不要等恆牙換完？",opts:["單純牙齒擁擠、無骨骼問題","小下巴（把握顎骨發育期）、錯咬（影響顎骨擺位）、阻生齒","決定是否需要拔牙的案例","以上皆是需要提早處理的問題"],ans:1,exp:"建議提早處理：小下巴（把握顎骨發育期）、擴弓（年紀越小裝備越簡單）、深咬（越早越好）、反斗（評估是否避免手術）、錯咬（影響顎骨擺位）、阻生齒。單純排列或是否拔牙，可等換牙後評估。"},
+  {tag:"口呼吸",q:"關於擴弓與改善口呼吸的關係，以下何者最符合現有醫學認知？",opts:["擴弓可直接治療口呼吸，效果明確","目前醫學文獻無直接證據，但若有擴弓需求（如上顎寬度不足），可嘗試進行","任何口呼吸患者都應先做擴弓","擴弓對口呼吸完全沒有幫助"],ans:1,exp:"目前醫學文獻並無直接證據表明擴弓對口呼吸有直接治療效果，但臨床經驗顯示部分病患擴弓後感覺鼻腔較暢通。若有擴弓需求可嘗試；若無明顯需求，不建議單純為改善口呼吸而擴弓。"},
+  {tag:"矯正工具",q:"隱適美 Comprehensive 方案適合哪種情況？",opts:["適合前牙輕度調整；不適合後牙問題","適合所有隱適美可處理的矯正問題；不適合需手術的骨骼性問題","適合兒童乳牙混合齒列期；不適合恆牙期","適合中度後牙移動2mm以內；不適合後牙大幅移動"],ans:1,exp:"Comprehensive 方案副數無上限，治療期限5年，適合所有隱適美可處理的矯正問題。不適合需要手術的骨骼性問題。"},
+  {tag:"矯正工具",q:"「牙套臉」通常與什麼有關？",opts:["所有做矯正的患者都會有牙套臉","與不當的拔牙計劃有關，並非所有拔牙都會造成","只要戴矯正器就一定會有牙套臉","牙套臉是正常矯正後的必然結果"],ans:1,exp:"牙套臉指矯正後臉部輪廓出現不理想的變化（如臉頰凹陷、法令紋加深），通常與不當的拔牙計劃有關，並非所有拔牙都會造成。"},
+  {tag:"矯正工具",q:"骨釘在現代矯正中取代了哪種裝置？",opts:["矯正弓線","頭帽裝置（headgear）","擴弓器","維持器"],ans:1,exp:"骨釘是現代矯正中重要的輔助工具，可取代外觀明顯的頭帽裝置（headgear），讓患者接受度更高，且最常見風險僅為鬆脫或局部發炎。"}
+];
+
+const TIME_PER_Q = 30;
+const CIRCUMFERENCE = 2 * Math.PI * 18;
+
+let questions = [], current = 0, score = 0, answered = false;
+let wrongItems = [], timeoutCount = 0;
+let timerInterval = null, timeLeft = TIME_PER_Q;
+let shareVisible = false;
+
+function shuffle(arr) { return [...arr].sort(() => Math.random() - 0.5); }
+
+function startQuiz() {
+  questions = shuffle(ALL_Q);
+  current = 0; score = 0; answered = false;
+  wrongItems = []; timeoutCount = 0; shareVisible = false;
+  renderQuestion();
+}
+
+function renderStart() {
+  document.getElementById('app').innerHTML = `
+    <div class="start-wrap">
+      <div class="start-icon">🦷</div>
+      <div class="start-title">矯正知識挑戰</div>
+      <div class="start-desc">測試你對成人矯正、兒童矯正、手術與工具的掌握程度<br>每題 30 秒，時間到自動跳題</div>
+      <div class="start-info">
+        <div class="info-card"><strong>${ALL_Q.length}</strong>題目總數</div>
+        <div class="info-card"><strong>30s</strong>每題時限</div>
+        <div class="info-card"><strong>5</strong>大主題</div>
+      </div>
+      <button class="action-btn primary" onclick="startQuiz()" style="font-size:16px;padding:12px 36px;">開始挑戰</button>
+    </div>`;
+}
+
+function renderQuestion() {
+  clearInterval(timerInterval);
+  if (current >= questions.length) { renderResult(); return; }
+
+  const q = questions[current];
+  const pct = Math.round((current / questions.length) * 100);
+
+  document.getElementById('app').innerHTML = `
+    <div class="prog-row">
+      <span>第 ${current + 1} 題 / 共 ${questions.length} 題</span>
+      <span>答對 ${score} 題</span>
+    </div>
+    <div class="prog-bar"><div class="prog-fill" id="prog" style="width:${pct}%"></div></div>
+
+    <div class="timer-wrap">
+      <div class="timer-ring-wrap">
+        <svg class="timer-ring" width="48" height="48" viewBox="0 0 48 48">
+          <circle class="timer-track" cx="24" cy="24" r="18"/>
+          <circle class="timer-arc" id="timer-arc" cx="24" cy="24" r="18"
+            stroke-dasharray="${CIRCUMFERENCE}"
+            stroke-dashoffset="0"/>
+        </svg>
+        <div class="timer-num" id="timer-num">${TIME_PER_Q}</div>
+      </div>
+      <div class="timer-bar-wrap">
+        <div class="timer-bar"><div class="timer-bar-fill" id="timer-bar" style="width:100%"></div></div>
+        <div class="timer-label" id="timer-label">剩餘時間 ${TIME_PER_Q} 秒</div>
+      </div>
+    </div>
+
+    <div class="q-meta">
+      <span class="tag">${q.tag}</span>
+    </div>
+    <div class="q-text">${q.q}</div>
+    <div class="opts" id="opts">
+      ${q.opts.map((o, i) => `<button class="opt" id="opt-${i}" onclick="answer(${i})">${String.fromCharCode(65 + i)}. ${o}</button>`).join('')}
+    </div>
+    <div class="fb" id="fb"></div>
+    <button class="next-btn" id="next-btn" onclick="nextQ()">${current + 1 < questions.length ? '下一題 →' : '查看結果 →'}</button>`;
+
+  answered = false;
+  timeLeft = TIME_PER_Q;
+  startTimer();
+}
+
+function startTimer() {
+  const arc = document.getElementById('timer-arc');
+  const num = document.getElementById('timer-num');
+  const bar = document.getElementById('timer-bar');
+  const label = document.getElementById('timer-label');
+
+  function updateTimer() {
+    if (!arc) return;
+    const ratio = timeLeft / TIME_PER_Q;
+    arc.style.strokeDashoffset = CIRCUMFERENCE * (1 - ratio);
+    num.textContent = timeLeft;
+    bar.style.width = (ratio * 100) + '%';
+    label.textContent = '剩餘時間 ' + timeLeft + ' 秒';
+
+    if (timeLeft <= 10) {
+      arc.style.stroke = '#A32D2D';
+      bar.style.background = '#A32D2D';
+      num.style.color = '#A32D2D';
+    } else if (timeLeft <= 20) {
+      arc.style.stroke = '#BA7517';
+      bar.style.background = '#BA7517';
+      num.style.color = '#BA7517';
+    }
+  }
+
+  updateTimer();
+  timerInterval = setInterval(() => {
+    if (answered) return;
+    timeLeft--;
+    updateTimer();
+    if (timeLeft <= 0) {
+      clearInterval(timerInterval);
+      handleTimeout();
+    }
+  }, 1000);
+}
+
+function handleTimeout() {
+  answered = true;
+  const q = questions[current];
+  const btns = document.querySelectorAll('.opt');
+  btns.forEach((b, i) => {
+    b.disabled = true;
+    if (i === q.ans) b.classList.add('timeout-reveal');
+  });
+  timeoutCount++;
+  wrongItems.push({ q: q.q, yourAns: '（時間到，未作答）', correctAns: q.opts[q.ans], exp: q.exp, timeout: true });
+
+  const fb = document.getElementById('fb');
+  fb.className = 'fb timeout show';
+  fb.innerHTML = '⏰ 時間到！正確答案為：' + String.fromCharCode(65 + q.ans) + '. ' + q.opts[q.ans] + '<br><br>' + q.exp;
+
+  const nb = document.getElementById('next-btn');
+  nb.classList.add('show');
+}
+
+function answer(idx) {
+  if (answered) return;
+  clearInterval(timerInterval);
+  answered = true;
+  const q = questions[current];
+  const btns = document.querySelectorAll('.opt');
+  btns.forEach((b, i) => {
+    b.disabled = true;
+    if (i === q.ans) b.classList.add(idx === q.ans ? 'correct' : 'reveal');
+    else if (i === idx) b.classList.add('wrong');
+  });
+
+  const ok = idx === q.ans;
+  if (ok) { score++; }
+  else {
+    wrongItems.push({ q: q.q, yourAns: q.opts[idx], correctAns: q.opts[q.ans], exp: q.exp, timeout: false });
+  }
+
+  const fb = document.getElementById('fb');
+  fb.className = 'fb ' + (ok ? 'correct' : 'wrong') + ' show';
+  fb.innerHTML = (ok ? '✓ 正確！' : '✗ 答錯了。') + ' ' + q.exp;
+
+  document.getElementById('next-btn').classList.add('show');
+}
+
+function nextQ() { current++; renderQuestion(); }
+
+function renderResult() {
+  clearInterval(timerInterval);
+  const total = questions.length;
+  const pct = Math.round(score / total * 100);
+  const missed = wrongItems.filter(w => !w.timeout).length;
+  let msg = pct >= 80 ? '表現優秀！矯正知識掌握紮實。' : pct >= 60 ? '不錯！部分細節可以再複習。' : '建議再回顧文件內容，繼續加油！';
+
+  let wrongHTML = '';
+  if (wrongItems.length > 0) {
+    wrongHTML = `<div class="section-title">錯誤題目解析（共 ${wrongItems.length} 題）</div>
+    ${wrongItems.map((w, i) => `
+      <div class="wrong-item">
+        <div class="wi-q">Q${i + 1}. ${w.q}</div>
+        <div class="wi-row">
+          <span class="wi-badge ${w.timeout ? 'timeout-badge' : 'your'}">${w.timeout ? '超時' : '你答'}</span>
+          <span>${w.yourAns}</span>
+        </div>
+        <div class="wi-row">
+          <span class="wi-badge correct">正解</span>
+          <span>${w.correctAns}</span>
+        </div>
+        <div class="wi-exp">${w.exp}</div>
+      </div>`).join('')}`;
+  } else {
+    wrongHTML = `<div class="all-correct-msg">全部答對！完美表現！</div>`;
+  }
+
+  document.getElementById('app').innerHTML = `
+    <div class="result-wrap">
+      <div class="score-big">${score} / ${total}</div>
+      <div class="score-sub">正確率 ${pct}%</div>
+      <div class="stats-row">
+        <div class="stat-card s-green"><div class="stat-num">${score}</div><div class="stat-label">答對</div></div>
+        <div class="stat-card s-red"><div class="stat-num">${missed}</div><div class="stat-label">答錯</div></div>
+        <div class="stat-card s-amber"><div class="stat-num">${timeoutCount}</div><div class="stat-label">超時</div></div>
+      </div>
+      <div class="result-msg">${msg}</div>
+      ${wrongHTML}
+      <div class="btns-row">
+        <button class="action-btn" onclick="showShare()">分享成績文字</button>
+        <button class="action-btn primary" onclick="startQuiz()">再挑戰一次</button>
+      </div>
+      <div id="share-box"></div>
+    </div>`;
+}
+
+function buildShareText() {
+  const total = questions.length;
+  const pct = Math.round(score / total * 100);
+  const date = new Date().toLocaleDateString('zh-TW');
+  const lines = [
+    '【矯正知識挑戰成績單】',
+    `日期：${date}`,
+    `成績：${score} / ${total} 題（正確率 ${pct}%）`,
+    `答錯：${wrongItems.filter(w => !w.timeout).length} 題　超時：${timeoutCount} 題`,
+    ''
+  ];
+  if (wrongItems.length === 0) {
+    lines.push('恭喜！全部答對，矯正知識掌握完整！');
+  } else {
+    lines.push(`需複習以下 ${wrongItems.length} 題：`, '');
+    wrongItems.forEach((w, i) => {
+      lines.push(`【${i + 1}】${w.q}`);
+      if (w.timeout) lines.push(`   未作答（時間到）`);
+      else lines.push(`   你的答案：${w.yourAns}`);
+      lines.push(`   正確答案：${w.correctAns}`);
+      lines.push(`   解析：${w.exp}`, '');
+    });
+  }
+  lines.push('（矯正知識挑戰測驗）');
+  return lines.join('\n');
+}
+
+function showShare() {
+  const box = document.getElementById('share-box');
+  if (!box) return;
+  const txt = buildShareText();
+  box.innerHTML = `
+    <div class="share-area" id="share-text">${txt}</div>
+    <div class="copy-row">
+      <button class="copy-btn" onclick="copyText()">複製文字</button>
+      <span class="copied-msg" id="copied-msg">已複製！</span>
+    </div>`;
+}
+
+function copyText() {
+  const el = document.getElementById('share-text');
+  const txt = el ? el.innerText : '';
+  navigator.clipboard.writeText(txt).then(showCopied).catch(() => {
+    const r = document.createRange();
+    r.selectNode(el);
+    window.getSelection().removeAllRanges();
+    window.getSelection().addRange(r);
+    document.execCommand('copy');
+    showCopied();
+  });
+}
+
+function showCopied() {
+  const m = document.getElementById('copied-msg');
+  if (!m) return;
+  m.style.display = 'inline';
+  setTimeout(() => { m.style.display = 'none'; }, 2000);
+}
+
+renderStart();
+</script>
+</body>
+</html>
